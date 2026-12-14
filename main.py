@@ -3,9 +3,11 @@ from flask import Flask, render_template, request, redirect, url_for,abort,sessi
 from werkzeug.security import generate_password_hash,check_password_hash
 from functools import wraps
 from flask import jsonify
+import os
+from dotenv import load_dotenv
+load_dotenv()
 app = Flask(__name__)
-app.secret_key = "sharmaji0as"
-
+app.secret_key = os.environ.get("SECRET_KEY","dev-only-key")
 
 def get_db():
     conn = sqlite3.connect("task_app.db")
