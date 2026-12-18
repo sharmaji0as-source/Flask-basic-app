@@ -6,7 +6,9 @@ from flask import jsonify
 import os
 from dotenv import load_dotenv
 load_dotenv()
+from openai import OpenAI
 app = Flask(__name__)
+client = OpenAI()
 app.secret_key = os.environ.get("SECRET_KEY","dev-only-key")
 
 def get_db():
@@ -99,7 +101,7 @@ def edit(id):
 @login_required
 def api_tasks():
     conn = get_db()
-    tasks = conn.execute("SELECT * FROM tasks WHERE user_id = ?", (id,session["user_id"],)).fetchall()
+    tasks = conn.execute("SELECT * FROM tasks WHERE user_id = ?", (session["user_id"],)).fetchall()
     conn.close()
     return jsonify([dict(r) for r in tasks])
 
@@ -108,7 +110,7 @@ def api_tasks():
 @login_required
 def api_task(id):
     conn = get_db()
-    row = conn.execute("SELECT * FROM TASKS WHERE id = ?", (id,)).fetchone()
+    row = conn.execute("SELECT * FROM TASKS WHERE id = ? AND user_id = ?", (id, session["user_id"])).fetchone()
     conn.close()
     if row is None:
         return jsonify({"error": "not found"}), 404
@@ -158,6 +160,29 @@ def logout():
     flash("logout ho gya hai","success")
     return redirect(url_for("login"))
         
+@app.route("/ai", methods=["POST"])
+@login_required
+def ai():
+    conn =get_db()
+    tasks=conn.execute("SELECT * FROM tasks WHERE user_id = ?", (session["user_id"],)).fetchall()
+    conn.close()
+    if not tasks:
+        flash("Task add karo !","error")
+        return redirect(url_for("home"))
+
+    titels = ", ".join(t["title"] for t in tasks)
+    prompt = f"Ye mere tasks hai: {titels}. Inhe first priority mein rakho or choti choti advice do "
+
+    try:
+        response = client.responses.create(model="gpt-6.3-astra",input=prompt)
+        ai_reply = response.output_text
+    except Exception as e:
+        print(e)
+        flash("AI se koi jawab nhi mila hai !","error")
+        ai_reply = None
+    return render_template("index.html",tasks=tasks,ai_reply=ai_reply)
+
+    
 
 
 if __name__=="__main__":

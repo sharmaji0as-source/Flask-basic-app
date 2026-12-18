@@ -18,6 +18,17 @@
         <button type="submit">Add</button>
 
     </form>
+    <form method="post" action="{{url_for('ai')}}"> 
+        <button type="submit">AI Suggest</button>
+    </form>
+    {% if ai_reply %}
+
+    <div>
+        <h3> AI Suggesstion </h3>
+        <p> {{ ai_reply }}</p>
+    </div>
+        
+    {% endif %}
     <p>Total Tasks: {{tasks|length}}</p>
     <ul>
         {% for item in tasks %}
