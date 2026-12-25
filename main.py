@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 load_dotenv()
 from openai import OpenAI
 app = Flask(__name__)
-client = OpenAI()
 app.secret_key = os.environ.get("SECRET_KEY","dev-only-key")
 
 def get_db():
@@ -174,6 +173,7 @@ def ai():
     prompt = f"Ye mere tasks hai: {titels}. Inhe first priority mein rakho or choti choti advice do "
 
     try:
+        client = OpenAI()
         response = client.responses.create(model="gpt-6.3-astra",input=prompt)
         ai_reply = response.output_text
     except Exception as e:
